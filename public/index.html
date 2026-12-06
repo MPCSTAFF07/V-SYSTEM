@@ -19,7 +19,7 @@
   <main class="workspace" id="workspace">
     <div class="heading">
       <div>
-        <div class="event-label"><span id="event-name"></span><span class="label-dot"></span><span id="match-label"></span></div>
+        <div class="event-label"><span id="event-name"></span><span class="label-dot"></span><span id="match-label"></span><button id="edit-event" class="text-button" type="button" disabled>大会名を変更</button></div>
         <h1>マップバン</h1>
       </div>
       <button id="setup-button" class="button" type="button" disabled>試合設定</button>
@@ -37,6 +37,7 @@
             <div class="draft-title"><span id="step-kind" class="kind"></span><div><strong id="step-team">試合を読み込み中</strong><small id="step-instruction"></small></div></div>
             <div class="draft-actions">
               <label id="draft-side-wrap" class="compact-field" hidden>開始サイド<select id="draft-side"></select></label>
+              <div id="draft-decider" class="decider-controls" hidden></div>
               <button id="confirm-map" class="button primary" type="button" disabled>確定</button>
             </div>
           </div>
@@ -73,6 +74,13 @@
     <p id="notice" class="notice" role="status" hidden></p>
   </main>
 
+  <dialog id="event-dialog" aria-labelledby="event-title">
+    <form id="event-form">
+      <div class="dialog-heading"><h2 id="event-title">大会名を変更</h2><button type="button" class="close" aria-label="閉じる" data-close>×</button></div>
+      <label class="obs-field">配信画面に表示する大会名<input id="event-input" required maxlength="40" autofocus></label>
+      <div class="dialog-actions"><button id="save-event" type="submit" class="button primary">大会名を保存</button></div>
+    </form>
+  </dialog>
   <dialog id="setup-dialog" aria-labelledby="setup-title">
     <form id="setup-form">
       <div class="dialog-heading"><h2 id="setup-title">試合設定</h2><button type="button" class="close" aria-label="閉じる" data-close>×</button></div>
@@ -92,8 +100,9 @@
   <dialog id="side-dialog" aria-labelledby="side-title">
     <form id="side-form">
       <div class="dialog-heading"><h2 id="side-title">開始サイド</h2><button type="button" class="close" aria-label="閉じる" data-close>×</button></div>
-      <label class="obs-field">チームと開始サイド<select id="edit-side"></select></label>
-      <div class="dialog-actions"><button type="submit" class="button primary">保存</button></div>
+      <label id="edit-side-wrap" class="obs-field">チームと開始サイド<select id="edit-side"></select></label>
+      <div id="edit-decider" class="decider-controls" hidden></div>
+      <div class="dialog-actions"><button id="save-side" type="submit" class="button primary">保存</button></div>
     </form>
   </dialog>
   <dialog id="obs-dialog" aria-labelledby="obs-title">
@@ -108,5 +117,15 @@
       <li id="lan-help">別PCのOBSで使う場合は <code>Start-LAN.bat</code> から起動します。</li>
     </ol>
   </dialog>
+  <template id="decider-controls">
+    <label class="compact-field decider-team">対象チーム<select data-decider-team></select></label>
+    <fieldset class="decider-role">
+      <legend>開始サイド</legend>
+      <div class="decider-choices">
+        <label><input type="radio" value="ATK"><span>アタッカー</span></label>
+        <label><input type="radio" value="DEF"><span>ディフェンダー</span></label>
+      </div>
+    </fieldset>
+  </template>
 </body>
 </html>

@@ -83,7 +83,8 @@ function adminState() {
 }
 
 function commit(next) {
-  const changedProgram = next.program.cue !== state.program.cue;
+  const changedProgram = next.program.cue !== state.program.cue
+    || (next.program.mode !== 'hidden' && next.config.event !== state.config.event);
   next.rev = state.rev + 1;
   save(next);
   state = next;
@@ -92,27 +93,31 @@ function commit(next) {
   }
 }
 
+function validatedLabel(value, max) {
+  if (typeof value !== 'string' || !value.trim() || value.trim().length > max || /[\r\n\t]/.test(value)) {
+    fail('設定の名前を入力し直してください。');
+  }
+  return value.trim();
+}
+
 function validatedConfig(input) {
-  const label = (value, max) => {
-    if (typeof value !== 'string' || !value.trim() || value.trim().length > max || /[\r\n\t]/.test(value)) {
-      fail('設定の名前を入力し直してください。');
-    }
-    return value.trim();
-  };
   if (!input || !Object.hasOwn(FORMATS, input.format) || !['A', 'B'].includes(input.first)) fail('試合形式と先攻を選択してください。');
   if (!isMatchNumber(input.day) || !isMatchNumber(input.match)) fail('DAY番号とMATCH番号は1から999の整数を入力してください。');
   if (!Array.isArray(input.pool) || input.pool.length !== 7 || new Set(input.pool).size !== 7 || input.pool.some((map) => !MAP_NAMES.includes(map))) {
     fail('マッププールは異なる7マップを選んでください。');
   }
   return {
-    event: label(input.event, 40), day: input.day, match: input.match,
-    teams: { A: label(input.teams?.A, 24), B: label(input.teams?.B, 24) },
+    event: validatedLabel(input.event, 40), day: input.day, match: input.match,
+    teams: { A: validatedLabel(input.teams?.A, 24), B: validatedLabel(input.teams?.B, 24) },
     first: input.first, format: input.format, pool: input.pool,
   };
 }
 
-function validatedSide(input) {
-  if (!input) return null;
+function validatedSide(input, required) {
+  if (!input) {
+    if (required) fail('DECIDERのチームと開始サイドを選択してください。');
+    return null;
+  }
   if (!['A', 'B'].includes(input.team) || !['ATK', 'DEF'].includes(input.role)) fail('開始サイドを確認してください。');
   return { team: input.team, role: input.role };
 }
@@ -154,9 +159,9 @@ function schedule() {
 
 function action(input) {
   if (!input || input.rev !== state.rev) fail('別の画面で更新されました。最新の状態を確認してください。', 409);
-  const stopActions = ['stop', 'hide'];
+  const autoSafeActions = ['stop', 'hide', 'rename-event'];
   const liveActions = ['show', 'send', 'summary', 'auto'];
-  if (state.auto && !stopActions.includes(input.action)) fail('連続送出を停止してから操作してください。', 409);
+  if (state.auto && !autoSafeActions.includes(input.action)) fail('連続送出を停止してから操作してください。', 409);
   if (liveActions.includes(input.action) && Date.now() < state.nextAt) fail('演出が終わってから次を送出してください。', 409);
 
   const next = structuredClone(state);
@@ -165,6 +170,9 @@ function action(input) {
     case 'setup':
       if (next.entries.length || next.program.mode !== 'hidden') fail('試合の設定変更には新しい試合を開始してください。');
       next.config = validatedConfig(input.config);
+      break;
+    case 'rename-event':
+      next.config.event = validatedLabel(input.event, 40);
       break;
     case 'reset':
       if (next.program.mode !== 'hidden') fail('OBSの画面を消してから新しい試合を始めてください。');
@@ -176,14 +184,15 @@ function action(input) {
     case 'draft': {
       if (!step || !remainingMaps(next.config, next.entries).includes(input.map)) fail('このマップは選択できません。');
       if (step.kind === 'DECIDER' && remainingMaps(next.config, next.entries).length !== 1) fail('最後の1マップを確認してください。');
-      const side = step.kind === 'BAN' ? null : validatedSide(input.side);
+      const side = step.kind === 'BAN' ? null : validatedSide(input.side, step.kind === 'DECIDER');
       next.entries.push({ ...step, map: input.map, side });
       break;
     }
     case 'side': {
       const index = input.index;
       if (!Number.isInteger(index) || index < next.program.count || !next.entries[index]?.order) fail('未送出のPICK / DECIDERを選んでください。');
-      next.entries[index].side = validatedSide(input.side);
+      const entry = next.entries[index];
+      entry.side = validatedSide(input.side, entry.kind === 'DECIDER');
       break;
     }
     case 'undo':
@@ -222,8 +231,9 @@ function action(input) {
       fail('不明な操作です。');
   }
   autoError = '';
+  const autoChanged = next.auto !== state.auto;
   commit(next);
-  schedule();
+  if (autoChanged) schedule();
   return adminState();
 }
 

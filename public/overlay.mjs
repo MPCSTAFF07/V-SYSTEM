@@ -181,7 +181,11 @@ function playSound(kind) {
 function receive(program, allowAnimation = true) {
   const animate = allowAnimation && !welcome;
   welcome = false;
-  if (lastCue === program.cue) return;
+  if (lastCue === program.cue) {
+    const eventName = stage.querySelector('.event-brand strong');
+    if (eventName && program.config) eventName.textContent = program.config.event;
+    return;
+  }
   lastCue = program.cue;
   clearTimeout(animation);
   if (program.mode === 'hidden') {

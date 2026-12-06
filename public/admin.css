@@ -15,6 +15,9 @@ body{background:var(--bg);color:var(--text);min-width:320px}
 .workspace{max-width:1560px;margin:auto;padding:32px clamp(18px,4vw,64px) 56px}
 .heading{justify-content:space-between;margin-bottom:23px;gap:12px}
 .event-label{gap:9px;color:var(--muted);font-size:12px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;min-height:18px;overflow-wrap:anywhere}
+.event-label{flex-wrap:wrap}
+#match-label{white-space:nowrap}
+#edit-event{text-decoration:underline;text-underline-offset:3px}
 .label-dot{width:4px;height:4px;background:var(--yellow);flex:none}
 h1{font-size:clamp(26px,3vw,39px);line-height:1.16;letter-spacing:.02em;margin:6px 0 0}
 h2,h3,p{margin:0}
@@ -50,6 +53,20 @@ h3{font-size:13px;font-weight:700}
 .draft-actions{justify-content:flex-end;gap:9px;flex-shrink:0}
 .compact-field{font-size:11px;color:var(--muted);display:grid;gap:3px}
 .compact-field select{padding:3px 7px;max-width:160px}
+.decider-step{flex-wrap:wrap}
+.decider-step .draft-actions{flex:1 1 100%;flex-wrap:wrap;justify-content:space-between}
+.decider-step #confirm-map{margin-left:auto}
+.decider-controls{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px 12px;min-width:0}
+.decider-team select{min-height:36px;min-width:132px}
+.decider-role{min-width:0;padding:0;margin:0;border:0}
+.decider-role legend{padding:0;margin-bottom:3px;font-size:11px;font-weight:400;color:var(--muted)}
+.decider-choices{display:flex;flex-wrap:wrap;gap:5px}
+.decider-choices label{position:relative;cursor:pointer}
+.decider-choices input{position:absolute;opacity:0}
+.decider-choices span{display:block;min-height:36px;padding:8px;border:1px solid #444650;background:#25262c;font-size:12px;font-weight:700}
+.decider-choices input:checked + span{border-color:var(--yellow);background:#383019;color:var(--yellow)}
+.decider-choices input:focus-visible + span{outline:2px solid var(--yellow);outline-offset:2px}
+@media(max-width:360px){.top{padding-inline:10px;gap:6px}}
 .map-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:14px 16px}
 .map-card{border:1px solid #43454d;overflow:hidden;isolation:isolate;position:relative;display:grid;align-content:end;text-align:left;aspect-ratio:1.44;padding:13px 10px 10px;background:#23252c;color:var(--text);min-width:0}
 .map-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3;transition:transform .22s,filter .22s}

@@ -51,6 +51,28 @@ function sideOptions(select, side, step) {
   select.value = side ? side.team + ':' + side.role : '';
 }
 
+function deciderControls(id) {
+  const panel = $(id);
+  panel.append($('decider-controls').content.cloneNode(true));
+  const team = panel.querySelector('[data-decider-team]');
+  const roles = [...panel.querySelectorAll('input[type=radio]')];
+  for (const role of roles) role.name = id + '-role';
+  return {
+    set(teams, side) {
+      team.replaceChildren(new Option('チームを選択', ''), new Option('A / ' + teams.A, 'A'), new Option('B / ' + teams.B, 'B'));
+      team.value = side?.team ?? '';
+      for (const role of roles) role.checked = role.value === side?.role;
+    },
+    get() {
+      const role = roles.find((input) => input.checked)?.value;
+      return team.value && role ? { team: team.value, role } : null;
+    },
+  };
+}
+
+const draftDecider = deciderControls('draft-decider');
+const editDecider = deciderControls('edit-decider');
+
 function renderPool() {
   const { config, entries } = state;
   const remaining = remainingMaps(config, entries);
@@ -84,8 +106,11 @@ function renderPool() {
   badge.textContent = step?.kind || 'LOCKED';
   badge.className = 'kind' + (step ? ' ' + step.kind.toLowerCase() : '');
   text('step-team', step?.team ? config.teams[step.team] : step ? '残った1マップ' : '全マップ確定');
-  text('step-instruction', step?.kind === 'DECIDER' ? '残ったマップを確定します' : step ? 'マップを選んで確定してください' : '配信送出から進行できます');
-  $('draft-side-wrap').hidden = !step || step.kind === 'BAN';
+  const isDecider = step?.kind === 'DECIDER';
+  text('step-instruction', isDecider ? 'チームと開始サイドを選んで確定してください' : step ? 'マップを選んで確定してください' : '配信送出から進行できます');
+  $('draft-form').classList.toggle('decider-step', isDecider);
+  $('draft-side-wrap').hidden = step?.kind !== 'PICK';
+  $('draft-decider').hidden = !isDecider;
   text('confirm-map', selected ? selected + 'を確定' : '確定');
 }
 
@@ -115,8 +140,11 @@ function renderControls() {
   const { entries, program, auto } = state;
   const off = !connected || pending;
   const liveBusy = Date.now() < busyUntil;
-  disable('confirm-map', off || !selected || auto || !currentStep());
+  const step = currentStep();
+  disable('confirm-map', off || !selected || auto || !step || (step.kind === 'DECIDER' && !draftDecider.get()));
   disable('setup-button', off);
+  disable('edit-event', off);
+  disable('save-event', off);
   disable('undo', off || auto || entries.length <= program.count);
   disable('send', off || auto || liveBusy || entries.length <= program.count);
   disable('show', off || auto || liveBusy || program.mode === 'board');
@@ -165,9 +193,14 @@ function accept(next) {
   if (state && next.rev < state.rev) return;
   const previous = state;
   state = next;
-  if (!previous || next.entries.length !== previous.entries.length || JSON.stringify(next.config) !== JSON.stringify(previous.config)) {
+  const vetoChanged = !previous || ['format', 'first', 'teams', 'pool'].some(
+    (key) => JSON.stringify(next.config[key]) !== JSON.stringify(previous.config[key]),
+  );
+  if (vetoChanged || next.entries.length !== previous.entries.length) {
     selected = null;
-    sideOptions($('draft-side'), null, currentStep());
+    const step = currentStep();
+    sideOptions($('draft-side'), null, step);
+    if (step?.kind === 'DECIDER') draftDecider.set(next.config.teams, null);
   }
   busyUntil = Date.now() + Math.max(0, next.nextAt - next.now);
   clearTimeout(busyTimer);
@@ -219,7 +252,11 @@ $('maps').addEventListener('click', (event) => {
   renderPool();
   renderControls();
 });
-$('confirm-map').addEventListener('click', () => command('draft', { map: selected, side: sideData($('draft-side')) }));
+$('draft-decider').addEventListener('change', renderControls);
+$('confirm-map').addEventListener('click', () => {
+  const side = currentStep()?.kind === 'DECIDER' ? draftDecider.get() : sideData($('draft-side'));
+  command('draft', { map: selected, side });
+});
 $('undo').addEventListener('click', () => command('undo'));
 for (const name of ['show', 'send', 'summary', 'hide']) $(name).addEventListener('click', () => command(name));
 $('auto').addEventListener('click', () => command(state.auto ? 'stop' : 'auto'));
@@ -232,15 +269,32 @@ $('entries').addEventListener('click', (event) => {
   editIndex = Number(edit.dataset.sideIndex);
   const entry = state.entries[editIndex];
   text('side-title', entry.map + 'の開始サイド');
-  sideOptions($('edit-side'), entry.side, entry);
+  const isDecider = entry.kind === 'DECIDER';
+  $('edit-side-wrap').hidden = isDecider;
+  $('edit-decider').hidden = !isDecider;
+  if (isDecider) editDecider.set(state.config.teams, entry.side);
+  else sideOptions($('edit-side'), entry.side, entry);
+  disable('save-side', isDecider && !editDecider.get());
   $('side-dialog').showModal();
 });
+$('edit-decider').addEventListener('change', () => disable('save-side', !editDecider.get()));
 $('side-form').addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (await command('side', { index: editIndex, side: sideData($('edit-side')) })) $('side-dialog').close();
+  const side = $('edit-decider').hidden ? sideData($('edit-side')) : editDecider.get();
+  if (await command('side', { index: editIndex, side })) $('side-dialog').close();
 });
 
 for (const button of document.querySelectorAll('[data-close]')) button.addEventListener('click', () => button.closest('dialog').close());
+
+$('edit-event').addEventListener('click', () => {
+  $('event-input').value = state.config.event;
+  $('event-dialog').showModal();
+  $('event-input').select();
+});
+$('event-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (await command('rename-event', { event: $('event-input').value })) $('event-dialog').close();
+});
 
 const setupForm = $('setup-form');
 const fields = setupForm.elements;
