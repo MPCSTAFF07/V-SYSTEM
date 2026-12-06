@@ -73,6 +73,16 @@ function deciderControls(id) {
 const draftDecider = deciderControls('draft-decider');
 const editDecider = deciderControls('edit-decider');
 
+function draftSelection() {
+  if (!state || !connected || pending || state.auto || !selected) return null;
+  const step = currentStep();
+  if (!step) return null;
+  const isDecider = step.kind === 'DECIDER';
+  const side = isDecider ? draftDecider.get() : sideData($('draft-side'));
+  if (isDecider && !side) return null;
+  return { map: selected, side };
+}
+
 function renderPool() {
   const { config, entries } = state;
   const remaining = remainingMaps(config, entries);
@@ -140,8 +150,7 @@ function renderControls() {
   const { entries, program, auto } = state;
   const off = !connected || pending;
   const liveBusy = Date.now() < busyUntil;
-  const step = currentStep();
-  disable('confirm-map', off || !selected || auto || !step || (step.kind === 'DECIDER' && !draftDecider.get()));
+  disable('confirm-map', !draftSelection());
   disable('setup-button', off);
   disable('edit-event', off);
   disable('save-event', off);
@@ -254,8 +263,8 @@ $('maps').addEventListener('click', (event) => {
 });
 $('draft-decider').addEventListener('change', renderControls);
 $('confirm-map').addEventListener('click', () => {
-  const side = currentStep()?.kind === 'DECIDER' ? draftDecider.get() : sideData($('draft-side'));
-  command('draft', { map: selected, side });
+  const selection = draftSelection();
+  if (selection) command('draft', selection);
 });
 $('undo').addEventListener('click', () => command('undo'));
 for (const name of ['show', 'send', 'summary', 'hide']) $(name).addEventListener('click', () => command(name));

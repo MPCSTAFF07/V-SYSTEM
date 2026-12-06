@@ -47,7 +47,6 @@ html,body{width:100%;height:100%;background:transparent;overflow:hidden;color:va
 .progress-kind{color:var(--marker,#c2c3c9);border:1px solid var(--marker,#555761);padding:5px 6px;font:700 16px/1 var(--mono);letter-spacing:.045em}
 .progress-step.ban{--marker:var(--ban)}.progress-step.pick{--marker:var(--pick)}.progress-step.decider{--marker:var(--yellow)}
 .lineup{display:grid;gap:16px;height:650px;grid-template-columns:repeat(3,minmax(0,1fr))}
-.lineup.count-1{grid-template-columns:minmax(0,1fr)}
 .lineup.count-5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .summary-card{border-color:var(--pick);--marker:var(--pick)}
 .summary-card.decider{border-color:var(--yellow);--marker:var(--yellow)}
@@ -62,8 +61,18 @@ html,body{width:100%;height:100%;background:transparent;overflow:hidden;color:va
 .count-5 .summary-caption strong{font-size:65px}
 .count-5 .summary-caption{inset-inline:17px}
 .count-5 .summary-team,.count-5 .summary-side{font-size:16px}
-.count-1 .summary-caption{inset-inline:44px;bottom:41px}
-.count-1 .summary-caption strong{font-size:145px}
+.bo1-lineup .summary-caption{grid-template-rows:auto minmax(20px,auto)}
+.bo1-lineup .summary-side{grid-row:2}
+.summary-ban{display:grid;grid-template-rows:auto minmax(0,1fr);gap:15px;padding:20px;background:#211a20;border-color:#98565c;--marker:var(--ban)}
+.summary-ban::after{content:none}
+.summary-ban-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:42px}
+.summary-ban-team{font:800 39px/.98 var(--display);text-transform:uppercase;overflow-wrap:anywhere}
+.summary-ban-heading .summary-slot{position:static;flex:none}
+.summary-ban-maps{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:10px;min-height:0;margin:0;padding:0;list-style:none}
+.summary-ban-map{position:relative;isolation:isolate;display:flex;align-items:flex-end;overflow:hidden;padding:14px 16px;background:#242129;border:1px solid #70464c}
+.summary-ban-map::after{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(0deg,#170e14eb,#1e10156b 48%,#180f1510 100%)}
+.summary-ban-map .map-art{object-position:center;filter:grayscale(.65) brightness(.83)}
+.summary-ban-map strong{font:800 48px/.94 var(--display);letter-spacing:.025em;text-transform:uppercase}
 .hero{position:absolute;inset:0;isolation:isolate;overflow:hidden;background:#181b20;animation:hero-cut 2280ms both;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
 .hero .map-art{object-position:center 45%;transform-origin:74% 48%;animation:hero-art 2250ms cubic-bezier(.18,.72,.32,1) both;filter:saturate(.88) brightness(.78)}
 .hero.ban .map-art{filter:grayscale(.82) brightness(.67)}

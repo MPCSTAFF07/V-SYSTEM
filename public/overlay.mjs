@@ -121,12 +121,30 @@ function summaryCard(entry, config, index) {
   const card = element('article', 'summary-card ' + entry.kind.toLowerCase());
   card.style.setProperty('--card-delay', index * 105 + 'ms');
   addImage(card, entry.map);
-  card.append(element('span', 'summary-slot', 'MAP ' + indexLabel(entry.order)));
+  const bo1 = config.format === 'BO1';
+  card.append(element('span', 'summary-slot', bo1 ? 'DECIDER' : 'MAP ' + indexLabel(entry.order)));
   const caption = element('div', 'summary-caption');
-  caption.append(element('div', 'summary-kind', entry.kind), element('strong', '', entry.map));
+  if (!bo1) caption.append(element('div', 'summary-kind', entry.kind));
+  caption.append(element('strong', '', entry.map));
   if (entry.team) caption.append(element('span', 'summary-team', config.teams[entry.team] + ' PICK'));
   if (entry.side) caption.append(element('span', 'summary-side', 'START: ' + mapSide(entry, config)));
   card.append(caption);
+  return card;
+}
+
+function summaryBans(team, entries, config, index) {
+  const card = element('article', 'summary-card summary-ban');
+  card.style.setProperty('--card-delay', index * 105 + 'ms');
+  const heading = element('header', 'summary-ban-heading');
+  heading.append(element('strong', 'summary-ban-team', config.teams[team]), element('span', 'summary-slot', 'BAN'));
+  const maps = element('ol', 'summary-ban-maps');
+  for (const entry of entries) {
+    const tile = element('li', 'summary-ban-map');
+    addImage(tile, entry.map);
+    tile.append(element('strong', '', entry.map));
+    maps.append(tile);
+  }
+  card.append(heading, maps);
   return card;
 }
 
@@ -136,8 +154,14 @@ function renderSummary(config, entries, animate) {
   const intro = element('div', 'screen-heading');
   intro.append(element('h1', '', 'MAP ORDER'), matchup(config));
   const maps = entries.filter((entry) => entry.order);
-  const lineup = element('div', 'lineup count-' + maps.length);
-  maps.forEach((entry, index) => lineup.append(summaryCard(entry, config, index)));
+  const bo1 = config.format === 'BO1';
+  const lineup = element('div', bo1 ? 'lineup bo1-lineup' : 'lineup count-' + maps.length);
+  if (bo1) {
+    const bans = entries.filter((entry) => entry.kind === 'BAN');
+    const teams = config.first === 'A' ? ['A', 'B'] : ['B', 'A'];
+    teams.forEach((team, index) => lineup.append(summaryBans(team, bans.filter((entry) => entry.team === team), config, index)));
+  }
+  for (const entry of maps) lineup.append(summaryCard(entry, config, lineup.children.length));
   screen.append(intro, lineup, footer(config, entries));
   return screen;
 }
