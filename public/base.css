@@ -1,0 +1,9 @@
+@font-face{font-family:Veto Display;src:url(/fonts/barlow-800.woff2) format("woff2");font-style:normal;font-weight:700 900;font-display:swap}
+:root{--display:"Veto Display","Arial Narrow","Segoe UI",sans-serif;--mono:"Cascadia Code",Consolas,monospace;--yellow:#f9db4c;--text:#f3f2ed;--muted:#a1a2a9;--blue:#8dbde8;--orange:#eda376;--ban:#ff6267;--pick:#9dddaf}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:Inter,"Segoe UI","Hiragino Sans","Noto Sans CJK JP",Meiryo,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
