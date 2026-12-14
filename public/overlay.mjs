@@ -1,3 +1,4 @@
+import { emblem } from "./emblem.mjs";
 import { DEFAULT_CONFIG, MAP_NAMES, TIMINGS, mapImage, mapSide, vetoSteps, matchLabel } from './model.mjs';
 
 const stage = document.getElementById('stage');
@@ -231,6 +232,8 @@ function receive(program, allowAnimation = true) {
     const entry = entries.at(-1);
     const hero = renderHero(config, entry);
     stage.append(hero);
+    emblem(hero, entry.kind.toLowerCase(), themeColors[entry.kind.toLowerCase()], TIMINGS.reveal, monitor);
+    screen.querySelectorAll(".board-card")[config.pool.indexOf(entry.map)]?.classList.add("landed");
     animation = setTimeout(() => hero.remove(), TIMINGS.reveal);
     if (!monitor) playSound(entry.kind.toLowerCase());
   }

@@ -98,6 +98,50 @@ html,body{width:100%;height:100%;background:transparent;overflow:hidden;color:va
 @keyframes hero-label{from{opacity:0;transform:translateX(-49px)}to{opacity:1;transform:translateX(0)}}
 @keyframes sweep{0%{transform:translateX(-100%)}100%{transform:translateX(110%);opacity:0}}
 @keyframes spark{0%{opacity:0;transform:translateX(0)}26%{opacity:.9}100%{opacity:0;transform:translate(var(--travel),-160px) rotate(-20deg)}}
-@keyframes card-enter{0%{transform:translateY(75px) scale(.95);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
-@keyframes board-card-enter{from{transform:translateX(-48px);opacity:0}to{transform:translateX(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.hero,.hero *, .board-enter .board-card,.summary-enter .summary-card,.summary-enter .screen-heading{animation:none!important}.hero-sweep,.hero-sparks{display:none}}
+
+.hero .emblem {
+  position:absolute; width:880px; height:880px; top:100px; right:-5px;
+  pointer-events:none; z-index:-1;
+}
+.hero .hero-tone {background:linear-gradient(90deg,#111115 0%,#101014d9 40%,#0a0a10a6 100%)}
+.hero-caption h2 {text-shadow:0 6px #45454b,0 12px #25252c,0 19px 19px #000a}
+.hero-caption {perspective:950px}
+.screen-heading h1 {text-shadow:0 3px #7c7c7a,0 7px #393939}
+.board-card,.summary-card {box-shadow:inset 0 3px #ffffff70,inset -5px 0 #0005}
+.board-card::before,.summary-card::before {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 35%,#fff6 48%,transparent 61%);
+  transform:translateX(-160%);
+}
+@media(prefers-reduced-motion:no-preference) {
+  .board-enter .board-card::before,.summary-enter .summary-card::before {
+    animation:glint 690ms calc(var(--card-delay) + 210ms) both;
+  }
+  .board-enter .teams,.summary-enter .teams {animation:fold 670ms both}
+  .board-enter .progress,.summary-enter .progress {animation:dock 560ms 440ms both}
+  .board-card.landed {animation:land 700ms 1960ms both}
+  .landed::before {animation:glint 650ms 2100ms both}
+  .hero .hero-caption h2 {animation:title-impact 680ms 155ms cubic-bezier(.15,.85,.22,1) both}
+  .hero.ban .hero-kind {animation:stamp 360ms 320ms both}
+  .hero.pick .hero-kind {animation:dock 510ms 150ms both}
+  .hero.decider .hero-kind {animation:land 620ms 180ms both}
+  .hero.decider .hero-lines {animation:gold-pulse 880ms 1050ms both}
+}
+@keyframes board-card-enter{
+  from{opacity:0;transform:perspective(1000px) translate3d(-115px,55px,-320px) rotateY(-85deg) rotateX(18deg)}
+  70%{opacity:1;transform:perspective(1000px) translateZ(30px) rotateY(6deg)}
+  to{transform:perspective(1000px) translateZ(0)}
+}
+@keyframes card-enter{
+  from{opacity:0;transform:perspective(1300px) translate3d(0,220px,-460px) rotateX(-63deg) rotateY(27deg)}
+  73%{opacity:1;transform:perspective(1300px) translateZ(32px) rotateX(3deg)}
+  to{transform:perspective(1300px) translateZ(0)}
+}
+@keyframes glint{to{transform:translateX(160%)}}
+@keyframes fold{from{transform:perspective(900px) rotateX(-90deg) skew(-10deg);opacity:0}to{transform:perspective(900px) rotateX(0) skew(-10deg)}}
+@keyframes dock{from{transform:perspective(700px) translateY(65px) rotateX(-70deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes land{from{transform:perspective(900px) translateZ(90px) rotateY(-25deg)}55%{transform:scale(.96)}to{transform:none}}
+@keyframes title-impact{from{opacity:0;transform:translate3d(-120px,0,-460px) rotateY(36deg)}70%{opacity:1;transform:translateZ(18px)}to{transform:none}}
+@keyframes stamp{from{opacity:0;transform:scale(2.5) rotate(-13deg)}75%{opacity:1;transform:scale(.9)}to{transform:none}}
+@keyframes gold-pulse{0%,100%{opacity:0}35%{box-shadow:inset 0 0 140px #ffdc0088;opacity:1}}

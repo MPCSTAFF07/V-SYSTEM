@@ -46,3 +46,22 @@ progress::-moz-progress-bar {background:var(--yellow)}
   .module-progress label {font-size:11px;gap:5px}
   .module-progress strong {font-size:13px}
 }
+
+.home-teams b:has(canvas) {
+  width:clamp(65px,17cqw,265px);position:relative;background:none;
+  font-size:0;transform:none;
+}
+.home-teams canvas {position:absolute;width:135%;left:50%;top:50%;transform:translate(-50%,-50%)}
+.home-teams strong {text-shadow:0 2px #777,0 5px #242424,0 9px 16px #0009}
+#home-pool li {box-shadow:0 5px #383835,0 10px 12px #0005;border-top:2px solid #ffffff75}
+@media(prefers-reduced-motion:no-preference) {
+  .current-match::before {animation:flyover 9s ease-out both}
+  .home-teams div:first-child {animation:team-in .62s both}
+  .home-teams div:last-child {animation:team-in .62s both;--from:60px}
+  #home-pool li.dealing {animation:deal .62s var(--deal) backwards}
+  #home-pool li {transition:transform .25s,box-shadow .25s}
+  #home-pool li:hover {transform:perspective(740px) translateY(-9px) rotateY(-9deg) rotateX(5deg);box-shadow:4px 8px #ad9300,4px 16px 16px #0009}
+}
+@keyframes flyover {from{transform:scale(1.28) translateX(-4%)}to{transform:scale(1)}}
+@keyframes team-in {from{transform:translateX(var(--from,-60px));opacity:0}}
+@keyframes deal {from{opacity:0;transform:perspective(750px) rotateY(-85deg) translateZ(-80px)}}

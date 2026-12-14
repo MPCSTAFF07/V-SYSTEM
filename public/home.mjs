@@ -1,3 +1,4 @@
+import { emblem } from "./emblem.mjs";
 import { matchLabel, mapImage } from './model.mjs';
 
 const $ = id => document.getElementById(id);
@@ -8,6 +9,8 @@ function connection(ready) {
   text('connection', ready ? '接続済み' : '再接続中');
 }
 
+emblem(document.querySelector(".home-teams b"), "versus", "#ffdc00", 1900, true);
+let poolKey;
 const events = new EventSource('/api/admin/events');
 events.onmessage = ({ data }) => {
   const state = JSON.parse(data);
@@ -32,9 +35,17 @@ events.onmessage = ({ data }) => {
 events.onerror = () => connection(false);
 
 function renderPool(config, entries) {
-  $('home-pool').replaceChildren(...config.pool.map(name => {
+  const key = JSON.stringify([config.pool, entries]);
+  if (poolKey === key) return;
+  const first = !poolKey;
+  poolKey = key;
+  $('home-pool').replaceChildren(...config.pool.map((name,index) => {
     const entry = entries.find(item => item.map === name);
     const tile = document.createElement('li');
+    if (first) {
+      tile.classList.add("dealing");
+      tile.style.setProperty("--deal", index * 75 + "ms");
+    }
     const image = new Image();
     image.src = mapImage(name);
     image.alt = '';
@@ -42,7 +53,7 @@ function renderPool(config, entries) {
     title.textContent = name;
     tile.append(image, title);
     if (entry) {
-      tile.className = entry.kind.toLowerCase();
+      tile.classList.add(entry.kind.toLowerCase());
       const status = document.createElement('span');
       status.textContent = entry.team ? entry.team + ' / ' + entry.kind : entry.kind;
       tile.append(status);

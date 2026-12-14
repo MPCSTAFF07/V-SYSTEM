@@ -140,3 +140,18 @@ dialog {border-top:5px solid var(--yellow)}
   .form-fields {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   dialog {padding:14px}
 }
+
+.team-mark {box-shadow:3px 4px #888880}
+.team-b .team-mark {box-shadow:3px 4px #ae9400}
+@media(prefers-reduced-motion:no-preference){
+  .match-team {animation:match-slide .48s ease-out}
+  .team-b {--slide:45px}
+  .map-card {perspective:550px}
+  .map-card img,.map-card strong {transition:transform .32s ease-out}
+  .map-card:hover:not(:disabled) img {transform:scale(1.18) rotateY(-11deg) rotateX(6deg)}
+  .map-card:hover:not(:disabled) strong {transform:translateZ(28px) translateY(-3px)}
+  .map-card.selected:before {animation:corner .32s ease-out}
+  .program-panel {animation:tilt-in .42s ease-out}
+}
+@keyframes match-slide {from{transform:translateX(var(--slide,-45px));opacity:0}}
+@keyframes corner {from{transform:scale(4);opacity:0}}
