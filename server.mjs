@@ -15,6 +15,16 @@ const host = process.env.VETO_LAN === '1' ? '0.0.0.0' : '127.0.0.1';
 const port = Number(process.env.VETO_PORT || 8788);
 const subscribers = new Set();
 const assets = new Map();
+const pages = new Map([
+  ['/', { file: '/index.html', admin: true }],
+  ['/index.html', { file: '/index.html', admin: true }],
+  ['/mapban', { file: '/mapban.html', admin: true }],
+  ['/mapban/', { file: '/mapban.html', admin: true }],
+  ['/mapban.html', { file: '/mapban.html', admin: true }],
+  ['/overlay', { file: '/overlay.html' }],
+  ['/overlay.html', { file: '/overlay.html' }],
+  ['/demo', { file: '/overlay.html' }],
+]);
 const mime = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -277,10 +287,11 @@ async function readInput(req) {
 }
 
 function sendAsset(res, pathname) {
-  const routes = { '/': '/index.html', '/overlay': '/overlay.html', '/demo': '/overlay.html' };
-  const file = resolve(assetRoot, '.' + (routes[pathname] || pathname));
+  const page = pages.get(pathname);
+  const file = resolve(assetRoot, '.' + (page?.file || pathname));
   const ext = extname(file);
   if (!file.startsWith(assetRoot + sep) || !Object.hasOwn(mime, ext)) fail('ページが見つかりません。', 404);
+  if (ext === '.html' && !page) fail('ページが見つかりません。', 404);
   if (!assets.has(file)) {
     try { assets.set(file, readFileSync(file)); }
     catch (error) {
@@ -300,7 +311,7 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('Referrer-Policy', 'no-referrer');
   try {
     const pathname = new URL(req.url, 'http://localhost').pathname;
-    const admin = pathname === '/' || pathname === '/index.html' || pathname.startsWith('/api/admin');
+    const admin = pages.get(pathname)?.admin || pathname.startsWith('/api/admin');
     if (admin && !localAdmin(req)) fail('運営画面は起動したPCの 127.0.0.1 から開いてください。', 403);
     if (req.method === 'GET') {
       if (pathname === '/api/admin/events') return eventStream(req, res, true);
@@ -326,7 +337,8 @@ server.on('error', (error) => {
 });
 server.listen(port, host, () => {
   const local = 'http://127.0.0.1:' + server.address().port;
-  console.log('運営画面  ' + local);
+  console.log('V-SYSTEM  ' + local);
+  console.log('MAPBAN    ' + local + '/mapban');
   console.log('OBS出力   ' + local + '/overlay');
   if (process.platform === 'win32' && process.env.VETO_OPEN_BROWSER === '1') {
     const browser = spawn('rundll32.exe', ['url.dll,FileProtocolHandler', local], { detached: true, stdio: 'ignore', windowsHide: true });

@@ -1,0 +1,38 @@
+.current-match { max-width: 1080px; }
+.match-overview { padding: 24px; }
+.match-meta {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  flex-wrap: wrap; padding-bottom: 17px; border-bottom: 1px solid var(--border);
+}
+.match-meta strong { font-size: 20px; overflow-wrap: anywhere; min-width: 0; }
+#home-match { color: var(--muted); font: 700 12px var(--mono); white-space: nowrap; }
+.home-teams { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 18px; align-items: center; padding-top: 25px; }
+.home-teams > div { min-width: 0; }
+.home-teams > div span { display: block; color: var(--muted); font: 700 11px var(--mono); margin-bottom: 8px; }
+.home-teams > div strong { display: block; font: 800 clamp(22px, 4cqw, 46px)/1 var(--display); overflow-wrap: anywhere; }
+.home-teams > div:first-child strong { color: var(--blue); }
+.home-teams > div:last-child { text-align: right; }
+.home-teams > div:last-child strong { color: var(--orange); }
+.home-versus { font: 800 24px/1 var(--display); color: #c1c3c8; }
+.home-modules { margin-top: 32px; }
+.home-modules > h2 { font-size: 18px; margin-bottom: 14px; }
+.module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 16px; max-width: 1080px; }
+.module-card { max-width: 532px; }
+.module-card h3 { font: 800 24px/1 var(--display); letter-spacing: .035em; }
+.module-body { display: grid; padding: 18px; gap: 22px; }
+.module-body p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.module-progress { display: grid; gap: 9px; }
+.progress-label { display: flex; justify-content: space-between; gap: 10px; color: #c4c5c9; font-size: 12px; }
+.progress-label strong { color: var(--text); font-family: var(--mono); }
+progress { width: 100%; height: 5px; border: 0; appearance: none; background: #303137; color: var(--yellow); }
+progress::-webkit-progress-bar { background: #303137; }
+progress::-webkit-progress-value { background: var(--yellow); }
+progress::-moz-progress-bar { background: var(--yellow); }
+.module-progress progress + .progress-label { margin-top: 9px; }
+.open-module { justify-self: stretch; min-height: 42px; }
+@container system-content (max-width: 490px) {
+  .match-overview { padding: 16px; }
+  .match-meta strong { font-size: 16px; }
+  .home-teams { gap: 10px; padding-top: 18px; }
+  .home-versus { font-size: 18px; }
+}
