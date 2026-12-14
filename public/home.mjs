@@ -1,4 +1,4 @@
-import { matchLabel } from './model.mjs';
+import { matchLabel, mapImage } from './model.mjs';
 
 const $ = id => document.getElementById(id);
 const text = (id, value) => { $(id).textContent = value; };
@@ -13,6 +13,7 @@ events.onmessage = ({ data }) => {
   const state = JSON.parse(data);
   const { config, entries, program } = state;
   connection(true);
+  renderPool(config, entries);
   text('home-event', config.event);
   text('home-match', matchLabel(config));
   text('home-format', config.format);
@@ -29,3 +30,23 @@ events.onmessage = ({ data }) => {
 };
 
 events.onerror = () => connection(false);
+
+function renderPool(config, entries) {
+  $('home-pool').replaceChildren(...config.pool.map(name => {
+    const entry = entries.find(item => item.map === name);
+    const tile = document.createElement('li');
+    const image = new Image();
+    image.src = mapImage(name);
+    image.alt = '';
+    const title = document.createElement('strong');
+    title.textContent = name;
+    tile.append(image, title);
+    if (entry) {
+      tile.className = entry.kind.toLowerCase();
+      const status = document.createElement('span');
+      status.textContent = entry.team ? entry.team + ' / ' + entry.kind : entry.kind;
+      tile.append(status);
+    }
+    return tile;
+  }));
+}

@@ -1,5 +1,5 @@
 @font-face{font-family:Veto Display;src:url(/fonts/barlow-800.woff2) format("woff2");font-style:normal;font-weight:700 900;font-display:swap}
-:root{--display:"Veto Display","Arial Narrow","Segoe UI",sans-serif;--mono:"Cascadia Code",Consolas,monospace;--yellow:#f9db4c;--text:#f3f2ed;--muted:#a1a2a9;--blue:#8dbde8;--orange:#eda376;--ban:#ff6267;--pick:#9dddaf}
+:root{--display:"Veto Display","Arial Narrow","Segoe UI",sans-serif;--mono:"Cascadia Code",Consolas,monospace;--yellow:#ffdc00;--text:#f3f2ed;--muted:#a1a2a9;--blue:#ffdc00;--orange:#faf9f3;--ban:#ff7064;--pick:#80ecc6}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;font-family:Inter,"Segoe UI","Hiragino Sans","Noto Sans CJK JP",Meiryo,sans-serif}

@@ -5,7 +5,7 @@ const demoStart = document.getElementById('demo-start');
 const params = new URLSearchParams(location.search);
 const demo = location.pathname === '/demo';
 const monitor = params.has('monitor');
-const themeColors = { ban: '#ff6267', pick: '#9dddaf', decider: '#f9db4c', summary: '#f9db4c', open: '#f9db4c' };
+const themeColors = { ban: '#ff7064', pick: '#80ecc6', decider: '#ffdc00', summary: '#ffdc00', open: '#ffdc00' };
 let lastCue;
 let welcome = true;
 let animation;

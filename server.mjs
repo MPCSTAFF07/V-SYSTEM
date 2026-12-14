@@ -31,6 +31,7 @@ const mime = {
   '.mjs': 'text/javascript; charset=utf-8',
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
+  '.svg': 'image/svg+xml',
   '.wav': 'audio/wav',
 };
 

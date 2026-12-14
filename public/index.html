@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>V-SYSTEM | ホーム</title>
+  <link rel="icon" href="/egk.svg">
   <link rel="stylesheet" href="/base.css">
   <link rel="stylesheet" href="/shell.css">
   <link rel="stylesheet" href="/home.css">
@@ -19,42 +20,33 @@
         <span id="connection" class="connection" role="status">接続中</span>
       </header>
       <main class="workspace">
-        <div class="heading">
-          <h1>大会運営</h1>
-        </div>
-        <section class="panel current-match" aria-labelledby="match-title">
-          <div class="panel-title"><h2 id="match-title">現在の試合</h2><span id="home-format" class="tag">—</span></div>
-          <div class="match-overview">
-            <div class="match-meta">
-              <strong id="home-event">—</strong>
-              <span id="home-match">—</span>
-            </div>
-            <div class="home-teams">
-              <div><span>TEAM A</span><strong id="home-team-a">—</strong></div>
-              <span class="home-versus">VS</span>
-              <div><span>TEAM B</span><strong id="home-team-b">—</strong></div>
-            </div>
+        <div class="heading"><h1>V-SYSTEM</h1><span>大会運営</span></div>
+        <section class="current-match" aria-label="現在の試合">
+          <div class="match-meta">
+            <strong id="home-event">—</strong>
+            <span id="home-match">—</span>
+            <span id="home-format">—</span>
+          </div>
+          <div class="home-teams">
+            <div><span>TEAM A</span><strong id="home-team-a">—</strong></div>
+            <b>VS</b>
+            <div><span>TEAM B</span><strong id="home-team-b">—</strong></div>
           </div>
         </section>
-        <section class="home-modules" aria-labelledby="modules-title">
-          <h2 id="modules-title">運営機能</h2>
-          <div class="module-grid">
-            <article class="panel module-card">
-              <div class="panel-title">
-                <h3>MAPBAN</h3>
-                <span id="home-program-mode" class="tag">接続待ち</span>
-              </div>
-              <div class="module-body">
-                <p>マップのBAN・PICKとOBSへの送出</p>
-                <div class="module-progress">
-                  <div class="progress-label"><span>マップ確定</span><strong id="home-locked-count">— / 7</strong></div>
-                  <progress id="home-locked-progress" max="7" value="0" aria-label="確定したマップ数"></progress>
-                  <div class="progress-label"><span>配信送出</span><strong id="home-sent-count">— / 7</strong></div>
-                  <progress id="home-sent-progress" max="7" value="0" aria-label="配信へ送出したマップ数"></progress>
-                </div>
-                <a href="/mapban" class="button primary open-module">MAPBANを開く</a>
-              </div>
-            </article>
+        <section class="module" aria-labelledby="module-title">
+          <div class="module-head">
+            <h2 id="module-title">MAPBAN</h2>
+            <span id="home-program-mode" class="tag">接続待ち</span>
+            <a href="/mapban" class="button primary open-module">MAPBANを開く<span aria-hidden="true">→</span></a>
+          </div>
+          <ul id="home-pool" aria-label="マッププール"></ul>
+          <div class="module-progress">
+            <label>マップ確定<strong id="home-locked-count">— / 7</strong>
+              <progress id="home-locked-progress" max="7" value="0"></progress>
+            </label>
+            <label>配信送出<strong id="home-sent-count">— / 7</strong>
+              <progress id="home-sent-progress" max="7" value="0"></progress>
+            </label>
           </div>
         </section>
       </main>
